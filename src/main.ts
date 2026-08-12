@@ -2,88 +2,85 @@ import {
 	Editor,
 	MarkdownView,
 	MarkdownFileInfo,
-	Modal,
 	Notice,
 	Plugin,
+	CachedMetadata
 } from 'obsidian';
 import {
 	DEFAULT_SETTINGS,
-	MyPluginSettings,
+	DoneutSettings,
 	SampleSettingTab,
 } from './settings';
 
-// Remember to rename these classes and interfaces!
 
-export default class MyPlugin extends Plugin {
-	settings!: MyPluginSettings;
+export default class Doneut extends Plugin {
+	settings!: DoneutSettings;
+	headingsSpan = new Map<String, HTMLElement>();
 
 	async onload() {
 		await this.loadSettings();
 
-		// This creates an icon in the left ribbon.
-		this.addRibbonIcon('dice', 'Sample', (_evt: MouseEvent) => {
-			// Called when the user clicks the icon.
-			new Notice('This is a notice!');
+		console.log("Doneut loaded!")
+		
+		// for every change in file - update the progress content :
+		this.registerEvent(
+			this.app.metadataCache.on( 'changed' , (file) => {
+				const cache = this.app.metadataCache.getFileCache(file);
+
+				if(!cache) return;
+
+				const groups = groupChecklistsByHeading(cache);
+
+				groups.forEach(( group) => {
+					// skips empty headings 
+					if(group.total === 0) return;
+
+					const key = `${file.path}::${group.heading}`;
+					const span = this.headingsSpan.get(key);
+					
+					if(!span) return;
+					
+					// calculates & append progress 
+					const percentCompleted = Math.round( group.checked/group.total * 100);
+					span.textContent = ` ( Completed : ${percentCompleted}%)`;
+					
+				})
+			})
+		)
+		
+		// Post processor
+		this.registerMarkdownPostProcessor((element, context) => {
+			const headingElms = element.querySelector('h1 , h2');
+			if (!headingElms) return;
+
+			const file = this.app.vault.getFileByPath(context.sourcePath);
+			if(!file) return;
+
+			const cache = this.app.metadataCache.getFileCache(file);
+			if(!cache) return;
+
+			const groups = groupChecklistsByHeading(cache);
+
+			const match = groups.find((g) => g.heading === headingElms.textContent);
+			if(!match || match.total === 0) return; // if no heading found
+				
+			
+			// calculates and update the text content near the heading
+			const percentCompleted = Math.round( match.checked/match.total * 100);
+			const span = headingElms.createSpan({ text: ` completed : (${percentCompleted}%)`});
+			const key = `${context.sourcePath}::${match.heading}`;
+			this.headingsSpan.set(key, span);
+			console.log(this.headingsSpan);
+		})
+		
+
+		this.app.workspace.onLayoutReady(() => {
+			const file = this.app.workspace.getActiveFile();
+			if (!file) return;
+			const cache = this.app.metadataCache.getFileCache(file);
+			if (!cache) return;
 		});
 
-		// This adds a status bar item to the bottom of the app. Does not work on mobile apps.
-		const statusBarItemEl = this.addStatusBarItem();
-		statusBarItemEl.setText('Status bar text');
-
-		// This adds a simple command that can be triggered anywhere
-		this.addCommand({
-			id: 'open-modal-simple',
-			name: 'Open modal (simple)',
-			callback: () => {
-				new SampleModal(this.app).open();
-			},
-		});
-		// This adds an editor command that can perform some operation on the current editor instance
-		this.addCommand({
-			id: 'replace-selected',
-			name: 'Replace selected content',
-			editorCallback: (
-				editor: Editor,
-				_ctx: MarkdownView | MarkdownFileInfo,
-			) => {
-				editor.replaceSelection('Sample editor command');
-			},
-		});
-		// This adds a complex command that can check whether the current state of the app allows execution of the command
-		this.addCommand({
-			id: 'open-modal-complex',
-			name: 'Open modal (complex)',
-			checkCallback: (checking: boolean) => {
-				// Conditions to check
-				const markdownView =
-					this.app.workspace.getActiveViewOfType(MarkdownView);
-				if (markdownView) {
-					// If checking is true, we're simply "checking" if the command can be run.
-					// If checking is false, then we want to actually perform the operation.
-					if (!checking) {
-						new SampleModal(this.app).open();
-					}
-
-					// This command will only show up in Command Palette when the check function returns true
-					return true;
-				}
-				return false;
-			},
-		});
-
-		// This adds a settings tab so the user can configure various aspects of the plugin
-		this.addSettingTab(new SampleSettingTab(this.app, this));
-
-		// If the plugin hooks up any global DOM events (on parts of the app that doesn't belong to this plugin)
-		// Using this function will automatically remove the event listener when this plugin is disabled.
-		this.registerDomEvent(activeDocument, 'click', (_evt: MouseEvent) => {
-			new Notice('Click');
-		});
-
-		// When registering intervals, this function will automatically clear the interval when the plugin is disabled.
-		this.registerInterval(
-			window.setInterval(() => console.log('setInterval'), 5 * 60 * 1000),
-		);
 	}
 
 	onunload() {}
@@ -92,7 +89,7 @@ export default class MyPlugin extends Plugin {
 		this.settings = Object.assign(
 			{},
 			DEFAULT_SETTINGS,
-			(await this.loadData()) as Partial<MyPluginSettings>,
+			(await this.loadData()) as Partial<DoneutSettings>,
 		);
 	}
 
@@ -101,14 +98,62 @@ export default class MyPlugin extends Plugin {
 	}
 }
 
-class SampleModal extends Modal {
-	onOpen() {
-		const { contentEl } = this;
-		contentEl.setText('Woah!');
-	}
+// returns the ranges (positions of each headings)
+function getHeadingRanges(cache: CachedMetadata){
+	const headings = cache.headings ?? [];
 
-	onClose() {
-		const { contentEl } = this;
-		contentEl.empty();
-	}
+	const ranges = headings.map((h, i) => {
+		const startLine = h.position.start.line;
+		const nextHeading = headings[i+1];
+		const endLine = nextHeading ? nextHeading.position.start.line : Infinity;
+		
+		return {
+			heading: h.heading,
+			level: h.level,
+			startLine, 
+			endLine
+		};
+
+	});
+	return ranges;
+}
+
+
+// Groups all the checklists under their headings.
+function groupChecklistsByHeading(cache: CachedMetadata) {
+	const ranges = getHeadingRanges(cache);
+	const listItems = cache.listItems ?? [];
+
+	const result = ranges.map((range) => {
+		let total = 0;
+		let checked = 0;
+		
+
+		// updates attributes ( total and checked checkboxes)
+		listItems.forEach((item) => {
+			const line = item.position.start.line;
+			const isInRange = line >= range.startLine && line < range.endLine;
+			const isCheckBox = item.task !== undefined;
+
+			// counts total checkboxes per heading
+			if (isInRange && isCheckBox){
+				total++;
+
+				// updates checked if the checkbox is checked
+				if (item.task === 'x' || item.task === 'X') {
+					checked++;
+				}
+			}
+		});
+
+		return {
+			heading: range.heading,
+			level: range.level,
+			total,
+			checked,
+		};
+
+	});
+	
+	return result;
 }
