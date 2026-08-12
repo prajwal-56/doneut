@@ -165,8 +165,8 @@ function groupChecklistsByHeading(cache: CachedMetadata) {
 
 // To generate and draw the progress circle - Returns the SVG element
 function drawProgressCircle( percent: Number): SVGSVGElement{
-	const size = 20;	// Overall size of the progressCircle
-	const strokeWidth = 6;		// thickness 
+	const size = 42;	// Overall size of the progressCircle
+	const strokeWidth = 3;		// thickness 
 	const radius = (size - strokeWidth) / 2;
 	const circumference = 2*Math.PI*radius;		// total circumference of the circle
 
@@ -210,6 +210,12 @@ function drawProgressCircle( percent: Number): SVGSVGElement{
 	text.setAttribute('font-size', '12');
 	text.setAttribute('fill', 'var(--text-normal)');
 	text.textContent = `${percent}%`;
+
+
+	// stylings
+	svg.setAttribute('style', 'margin-left: 8px; vertical-align: middle;');
+	text.setAttribute('style', 'font-weight:bolder; color:var(--interactive-accent);');
+
 
 	svg.appendChild(bgCircle);
 	svg.appendChild(fgCircle);
