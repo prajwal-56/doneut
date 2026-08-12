@@ -15,7 +15,7 @@ import {
 
 export default class Doneut extends Plugin {
 	settings!: DoneutSettings;
-	headingsSpan = new Map<String, HTMLElement>();
+	headingRings = new Map<string, SVGSVGElement>();
 
 	async onload() {
 		await this.loadSettings();
@@ -32,19 +32,24 @@ export default class Doneut extends Plugin {
 				const groups = groupChecklistsByHeading(cache);
 
 				groups.forEach(( group) => {
-					// skips empty headings 
 					if(group.total === 0) return;
 
 					const key = `${file.path}::${group.heading}`;
-					const span = this.headingsSpan.get(key);
+					const oldRing = this.headingRings.get(key);
 					
-					if(!span) return;
+					if(!oldRing) return;
 					
-					// calculates & append progress 
-					const percentCompleted = Math.round( group.checked/group.total * 100);
-					span.textContent = ` ( Completed : ${percentCompleted}%)`;
+					// updates the progressCircle/Ring with updated progress 
+					const percentCompleted = Math.round( (group.checked/group.total) * 100);
+					const newRing = drawProgressCircle(percentCompleted);
 					
-				})
+					// replaces the oldRing with newRing
+					oldRing.replaceWith(newRing);
+
+					// update the map to point at the new element, since the old one is gone
+					this.headingRings.set(key, newRing);
+				});
+				
 			})
 		)
 		
@@ -67,12 +72,12 @@ export default class Doneut extends Plugin {
 			
 			// calculates and update the text content near the heading
 			const percentCompleted = Math.round( match.checked/match.total * 100);
-			const span = headingElms.createSpan({ text: ` completed : (${percentCompleted}%)`});
+			const span = headingElms.appendChild( drawProgressCircle(percentCompleted));
 			const key = `${context.sourcePath}::${match.heading}`;
-			this.headingsSpan.set(key, span);
-			console.log(this.headingsSpan);
+			this.headingRings.set(key, span);
+			console.log(this.headingRings);
 		})
-		
+
 
 		this.app.workspace.onLayoutReady(() => {
 			const file = this.app.workspace.getActiveFile();
@@ -156,4 +161,59 @@ function groupChecklistsByHeading(cache: CachedMetadata) {
 	});
 	
 	return result;
+}
+
+// To generate and draw the progress circle - Returns the SVG element
+function drawProgressCircle( percent: Number): SVGSVGElement{
+	const size = 20;	// Overall size of the progressCircle
+	const strokeWidth = 6;		// thickness 
+	const radius = (size - strokeWidth) / 2;
+	const circumference = 2*Math.PI*radius;		// total circumference of the circle
+
+	const offset = circumference*(1 -  percent/100);
+
+	const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+	svg.setAttribute('width', String(size));
+	svg.setAttribute('hright', String(size));
+	svg.setAttribute('viewBox', `0 0 ${size} ${size}`);
+
+
+	// Grey circle/Background/Track/First stroke 
+	const bgCircle = document.createElementNS('http://www.w3.org/2000/svg' , 'circle');
+	bgCircle.setAttribute('cx' , String(size/2)); 
+	bgCircle.setAttribute('cy' , String(size/2)); 
+	bgCircle.setAttribute('r' , String(radius)); 
+	bgCircle.setAttribute('fill', 'none');
+	bgCircle.setAttribute('stroke', 'var(--background-modifier-border)'); // theme grey
+	bgCircle.setAttribute('stroke-width', String(strokeWidth));
+
+	// the actual progress track - the foregroundCircle 
+	const fgCircle  =document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+	fgCircle.setAttribute('cx' , String(size/2)); 
+	fgCircle.setAttribute('cy' , String(size/2)); 
+	fgCircle.setAttribute('r' , String(radius)); 
+	fgCircle.setAttribute('fill', 'none');
+	fgCircle.setAttribute('stroke', 'var(--interactive-accent)'); // the accent theme
+	fgCircle.setAttribute('stroke-width', String(strokeWidth));
+	fgCircle.setAttribute('stroke-dasharray', String(circumference));
+	fgCircle.setAttribute('stroke-dashoffset', String(offset));
+	fgCircle.setAttribute('stroke-linecap', 'round');
+	// rotate so progress starts from the top (12 o'clock) instead of the default 3 o'clock
+	fgCircle.setAttribute('transform', `rotate(-90 ${size / 2} ${size / 2})`);
+
+	// center text
+	const text = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+	text.setAttribute('x', '50%');
+	text.setAttribute('y', '50%');
+	text.setAttribute('text-anchor', 'middle');
+	text.setAttribute('dominant-baseline', 'central');
+	text.setAttribute('font-size', '12');
+	text.setAttribute('fill', 'var(--text-normal)');
+	text.textContent = `${percent}%`;
+
+	svg.appendChild(bgCircle);
+	svg.appendChild(fgCircle);
+	svg.appendChild(text);
+
+	return svg;
 }
