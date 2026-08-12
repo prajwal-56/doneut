@@ -170,7 +170,7 @@ function drawProgressCircle( percent: Number): SVGSVGElement{
 	const radius = (size - strokeWidth) / 2;
 	const circumference = 2*Math.PI*radius;		// total circumference of the circle
 
-	const offset = circumference*(1 -  percent/100);
+	const offset = -circumference*(1 -  percent/100);
 
 	const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
 	svg.setAttribute('width', String(size));
