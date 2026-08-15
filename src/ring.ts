@@ -1,8 +1,12 @@
+// import
+
 // To generate and draw the progress circle - Returns the SVG element
-export function drawProgressCircle( percent: Number): SVGSVGElement{
-	const size = 42;	// Overall size of the progressCircle
-	const strokeWidth = 3;		// thickness 
-	const radius = (size - strokeWidth) / 2;
+                                                    // to get the heading level - to proportionalize the size of of the progress circle - so that it looks proportional to every heading.
+export function drawProgressCircle( percent: Number, headingLevel: number ): SVGSVGElement{
+	const size = 40 - (headingLevel - 1)*3;	// Overall size of the progressCircle
+	const strokeWidth = Math.max(1,5 - (headingLevel -1) * 0.5);		// thickness - size of the stroke varies by the heading level 
+    const fontSize = Math.max(6, 10 - (headingLevel - 1));
+    const radius = (size - strokeWidth) / 2;
 	const circumference = 2*Math.PI*radius;		// total circumference of the circle
 
 	const offset = -circumference*(1 - percent/100);
@@ -42,7 +46,7 @@ export function drawProgressCircle( percent: Number): SVGSVGElement{
 	text.setAttribute('y', '50%');
 	text.setAttribute('text-anchor', 'middle');
 	text.setAttribute('dominant-baseline', 'central');
-	text.setAttribute('font-size', '12');
+	text.setAttribute('font-size', String(fontSize));
 	text.setAttribute('fill', 'var(--text-normal)');
 	text.textContent = `${percent}%`;
 

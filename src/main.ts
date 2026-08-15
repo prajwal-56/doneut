@@ -43,7 +43,7 @@ export default class Doneut extends Plugin {
 					
 					// updates the progressCircle/Ring with updated progress 
 					const percentCompleted = Math.round( (group.checked/group.total) * 100);
-					const newRing = drawProgressCircle(percentCompleted);
+					const newRing = drawProgressCircle(percentCompleted, group.level);
 					
 					// replaces the oldRing with newRing
 					oldRing.replaceWith(newRing);
@@ -57,7 +57,7 @@ export default class Doneut extends Plugin {
 		
 		// Post processor
 		this.registerMarkdownPostProcessor((element, context) => {
-			const headingElms = element.querySelector('h1 , h2');
+			const headingElms = element.querySelector('h1 , h2 , h3 , h4 , h5 , h6');
 			if (!headingElms) return;
 
 			const file = this.app.vault.getFileByPath(context.sourcePath);
@@ -74,7 +74,7 @@ export default class Doneut extends Plugin {
 			
 			// calculates and update the text content near the heading
 			const percentCompleted = Math.round( match.checked/match.total * 100);
-			const span = headingElms.appendChild( drawProgressCircle(percentCompleted));
+			const span = headingElms.appendChild( drawProgressCircle(percentCompleted , match.level));
 			const key = `${context.sourcePath}::${match.heading}`;
 			this.headingRings.set(key, span);
 			console.log(this.headingRings);
