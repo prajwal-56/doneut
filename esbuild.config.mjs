@@ -39,6 +39,9 @@ const context = await esbuild.context({
 	treeShaking: true,
 	outfile: 'main.js',
 	minify: prod,
+	loader: {
+		'.svg': 'text',	// treats imports of svg files as string/text
+	},
 });
 
 if (prod) {

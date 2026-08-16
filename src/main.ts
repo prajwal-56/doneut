@@ -13,11 +13,14 @@ import {
 } from './settings';
 
 import { groupChecklistsByHeading } from './metadata';
-import { drawProgressCircle, updateProgressCircle } from './ring';
+import { drawProgressCircle, showConfetti, updateProgressCircle } from './ring';
+import confettiSvg from '../attachments/confetti.svg';
+
 
 export default class Doneut extends Plugin {
 	settings!: DoneutSettings;
 	headingRings = new Map<string, SVGSVGElement>();
+	previousPercent = new Map<string, number>();
 
 	async onload() {
 		await this.loadSettings();
@@ -38,6 +41,7 @@ export default class Doneut extends Plugin {
 
 					const key = `${file.path}::${group.heading}`;
 					const ring = this.headingRings.get(key);
+					const oldPercent = this.previousPercent.get(key) ?? 0; // Keeps track of the current completed percent (before updating)
 					
 					if(!ring) return;
 					
@@ -49,8 +53,18 @@ export default class Doneut extends Plugin {
 					// updates the parameters of progressCircle/Ring with updated progress 
 					const percentCompleted = Math.round( (group.checked/group.total) * 100);
 					
-					// updates the ring with newRing
+					//	check if it just hit 100% 
+					const isJustCompleted = oldPercent < 100 && percentCompleted === 100;
+
 					updateProgressCircle(ring, percentCompleted, radius);
+					// if (isJustCompleted && oldPercent != 100) showConfetti(ring);
+					 if( isJustCompleted){
+						showConfetti(ring);
+					};
+					
+					
+					// Update the map for next time: 
+					this.previousPercent.set(key, percentCompleted);
 
 					// update the map to point at the new element, since the old one is gone
 					this.headingRings.set(key, ring);
@@ -78,9 +92,16 @@ export default class Doneut extends Plugin {
 			
 			// calculates and update the text content near the heading
 			const percentCompleted = Math.round( match.checked/match.total * 100);
-			const span = headingElms.appendChild( drawProgressCircle(percentCompleted , match.level));
+			// introduced wrapper for the confetti animation.
+			const ringWrapper = document.createElement('span');
+			ringWrapper.classList.add('doneut-ring-wrapper');
+			ringWrapper.appendChild(drawProgressCircle(percentCompleted, match.level));
+			headingElms.appendChild(ringWrapper);
+
+			const ring = ringWrapper.querySelector('svg') as SVGSVGElement;
+
 			const key = `${context.sourcePath}::${match.heading}`;
-			this.headingRings.set(key, span);
+			this.headingRings.set(key, ring);
 			console.log(this.headingRings);
 		})
 

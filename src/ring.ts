@@ -1,4 +1,4 @@
-// import
+import confettiSvg from '../attachments/confetti.svg';
 
 // To generate and draw the progress circle - Returns the SVG element
                                                     // to get the heading level - to proportionalize the size of of the progress circle - so that it looks proportional to every heading.
@@ -15,6 +15,7 @@ export function drawProgressCircle( percent: Number, headingLevel: number ): SVG
 	svg.setAttribute('width', String(size));
 	svg.setAttribute('hright', String(size));
 	svg.setAttribute('viewBox', `0 0 ${size} ${size}`);
+    svg.classList.add('doneut-progress-ring');
 
 
 	// Grey circle/Background/Track/First stroke 
@@ -86,4 +87,26 @@ export function updateProgressCircle( svg: SVGSVGElement, percent: number, radiu
     circle.setAttribute('stroke-dasharray', String(circumference)); // update progress
 	circle.setAttribute('stroke-dashoffset', String(offset));   
     text.textContent = `${percent}%`;
+}
+
+// to display the confetti svg on complete (when progress hit 100%)
+export function showConfetti(ring: SVGSVGElement) {
+    const wrapper = document.createElement('div');
+    wrapper.innerHTML = confettiSvg;
+    wrapper.classList.add('doneut-confetti');
+
+    // match the ring's own rendered size exactly
+    const ringHeight = ring.getAttribute('height');
+    const ringWidth = ring.getAttribute('width');
+    if (ringWidth) wrapper.style.width = `${ringWidth}px`;
+    if (ringHeight) wrapper.style.height = `${ringHeight}px`;
+
+    // position it directly on top of the ring
+    ring.parentElement?.appendChild(wrapper);
+    
+
+    // remove it after the animation has had time to play
+    setTimeout(() => {
+      wrapper.remove();
+    }, 2000); // adjust duration to match how long your confetti animation actually runs
 }

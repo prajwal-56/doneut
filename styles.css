@@ -1,8 +1,23 @@
-/*
+.doneut-progress-fill{
+    transition: stroke-dashoffset 0.35s ease;
+}
+h1, h2, h3, h4, h5, h6 {
+  position: relative;
+}
 
-This CSS file will be included with your plugin, and
-available in the app when your plugin is enabled.
+.doneut-confetti {
+  position: absolute;
+  top: 0;
+  left: 0;
+  pointer-events: none;
+}
 
-If your plugin does not need CSS, delete this file.
+.doneut-confetti svg {
+  width: 200%;
+  height: 200%;
+}
 
-*/
+.doneut-ring-wrapper {
+  position: relative;
+  display: inline-block;
+}
