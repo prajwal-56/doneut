@@ -37,9 +37,14 @@ export function drawProgressCircle( percent: Number, headingLevel: number ): SVG
 	fgCircle.setAttribute('stroke-dasharray', String(circumference));
 	fgCircle.setAttribute('stroke-dashoffset', String(offset));
 	fgCircle.setAttribute('stroke-linecap', 'round');
-	// rotate so progress starts from the top (12 o'clock) instead of the default 3 o'clock
-	fgCircle.setAttribute('transform', `rotate(-90 ${size / 2} ${size / 2})`);
 
+    fgCircle.setAttribute('style', 'transition: stroke-dashoffset 400ms ease;'); // for the progress animation
+    fgCircle.classList.add('doneut-progress-fill');
+    
+    // rotate so progress starts from the top (12 o'clock) instead of the default 3 o'clock
+	fgCircle.setAttribute('transform', `rotate(-90 ${size / 2} ${size / 2})`);
+    
+    
 	// center text
 	const text = document.createElementNS('http://www.w3.org/2000/svg', 'text');
 	text.setAttribute('x', '50%');
@@ -48,6 +53,7 @@ export function drawProgressCircle( percent: Number, headingLevel: number ): SVG
 	text.setAttribute('dominant-baseline', 'central');
 	text.setAttribute('font-size', String(fontSize));
 	text.setAttribute('fill', 'var(--text-normal)');
+    text.classList.add('doneut-progress-text');
 	text.textContent = `${percent}%`;
 
 
@@ -61,4 +67,23 @@ export function drawProgressCircle( percent: Number, headingLevel: number ): SVG
 	svg.appendChild(text);
 
 	return svg;
+}
+
+// To update the existing svg element
+export function updateProgressCircle( svg: SVGSVGElement, percent: number, radius: number){
+
+    const circle = svg.querySelector('.doneut-progress-fill'); // the actual progress Circle
+    const text = svg.querySelector('.doneut-progress-text'); // the % text inside the circle
+
+    if(!circle) return;
+    if(!text) return;
+
+    // recomputing the elements 
+    const circumference = 2*Math.PI*radius;		// total circumference of the circle
+	const offset = -circumference*(1 - percent/100);
+
+    // updating the element(s).
+    circle.setAttribute('stroke-dasharray', String(circumference)); // update progress
+	circle.setAttribute('stroke-dashoffset', String(offset));   
+    text.textContent = `${percent}%`;
 }

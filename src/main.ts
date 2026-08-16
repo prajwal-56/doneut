@@ -13,7 +13,7 @@ import {
 } from './settings';
 
 import { groupChecklistsByHeading } from './metadata';
-import { drawProgressCircle } from './ring';
+import { drawProgressCircle, updateProgressCircle } from './ring';
 
 export default class Doneut extends Plugin {
 	settings!: DoneutSettings;
@@ -37,19 +37,23 @@ export default class Doneut extends Plugin {
 					if(group.total === 0) return;
 
 					const key = `${file.path}::${group.heading}`;
-					const oldRing = this.headingRings.get(key);
+					const ring = this.headingRings.get(key);
 					
-					if(!oldRing) return;
+					if(!ring) return;
 					
-					// updates the progressCircle/Ring with updated progress 
+					// computes the headingLevel for the radius
+					const size = 40 - (group.level - 1)*3;		// same as what drawProgressCircle is using.
+					const strokeWidth = Math.max(1, 5 - (group.level - 1)*0.5 );
+					const radius = (size - strokeWidth)/2;  
+
+					// updates the parameters of progressCircle/Ring with updated progress 
 					const percentCompleted = Math.round( (group.checked/group.total) * 100);
-					const newRing = drawProgressCircle(percentCompleted, group.level);
 					
-					// replaces the oldRing with newRing
-					oldRing.replaceWith(newRing);
+					// updates the ring with newRing
+					updateProgressCircle(ring, percentCompleted, radius);
 
 					// update the map to point at the new element, since the old one is gone
-					this.headingRings.set(key, newRing);
+					this.headingRings.set(key, ring);
 				});
 				
 			})
