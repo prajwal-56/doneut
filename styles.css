@@ -7,8 +7,9 @@ h1, h2, h3, h4, h5, h6 {
 
 .doneut-confetti {
   position: absolute;
-  top: 0;
-  left: 0;
+  top: 50%;
+  left: 25%;
+  transform: translate(-50% , -50%);
   pointer-events: none;
 }
 
