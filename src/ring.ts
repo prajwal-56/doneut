@@ -1,112 +1,130 @@
 import confettiSvg from '../attachments/confetti.svg';
+import type { DoneutSettings } from './settings';
 
-// To generate and draw the progress circle - Returns the SVG element
-                                                    // to get the heading level - to proportionalize the size of of the progress circle - so that it looks proportional to every heading.
-export function drawProgressCircle( percent: Number, headingLevel: number ): SVGSVGElement{
-	const size = 40 - (headingLevel - 1)*3;	// Overall size of the progressCircle
-	const strokeWidth = Math.max(1,5 - (headingLevel -1) * 0.5);		// thickness - size of the stroke varies by the heading level 
-    const fontSize = Math.max(6, 10 - (headingLevel - 1));
-    const radius = (size - strokeWidth) / 2;
-	const circumference = 2*Math.PI*radius;		// total circumference of the circle
+/**
+ * Draw a fresh progress ring SVG.
+ * Uses settings for all visual properties; falls back to Obsidian CSS vars when
+ * a color field is left empty.
+ */
+export function drawProgressCircle(
+	percent: number,
+	headingLevel: number,
+	settings: DoneutSettings,
+): SVGSVGElement {
+	const size = Math.max(8, settings.ringBaseSize - (headingLevel - 1) * settings.ringSizeStep);
+	const sw = Math.max(1, settings.strokeWidth - (headingLevel - 1) * settings.strokeWidthStep);
+	const fontSize = Math.max(4, settings.percentFontSize - (headingLevel - 1) * settings.percentFontSizeStep);
+	const radius = (size - sw) / 2;
+	const circumference = 2 * Math.PI * radius;
+	const offset = -circumference * (1 - percent / 100);
 
-	const offset = -circumference*(1 - percent/100);
+	const trackColor = settings.trackColor || 'var(--background-modifier-border)';
+	const progressColor = settings.progressColor || 'var(--interactive-accent)';
+	const textColor = settings.percentColor || 'var(--text-normal)';
 
 	const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
 	svg.setAttribute('width', String(size));
-	svg.setAttribute('hright', String(size));
+	svg.setAttribute('height', String(size));
 	svg.setAttribute('viewBox', `0 0 ${size} ${size}`);
-    svg.classList.add('doneut-progress-ring');
+	svg.classList.add('doneut-progress-ring');
+	svg.setAttribute('style', 'margin-left: 8px; vertical-align: middle;');
 
-
-	// Grey circle/Background/Track/First stroke 
-	const bgCircle = document.createElementNS('http://www.w3.org/2000/svg' , 'circle');
-	bgCircle.setAttribute('cx' , String(size/2)); 
-	bgCircle.setAttribute('cy' , String(size/2)); 
-	bgCircle.setAttribute('r' , String(radius)); 
+	// Background track
+	const bgCircle = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+	bgCircle.setAttribute('cx', String(size / 2));
+	bgCircle.setAttribute('cy', String(size / 2));
+	bgCircle.setAttribute('r', String(radius));
 	bgCircle.setAttribute('fill', 'none');
-	bgCircle.setAttribute('stroke', 'var(--background-modifier-border)'); // theme grey
-	bgCircle.setAttribute('stroke-width', String(strokeWidth));
+	bgCircle.setAttribute('stroke', trackColor);
+	bgCircle.setAttribute('stroke-width', String(sw));
 
-	// the actual progress track - the foregroundCircle 
-	const fgCircle  =document.createElementNS('http://www.w3.org/2000/svg', 'circle');
-	fgCircle.setAttribute('cx' , String(size/2)); 
-	fgCircle.setAttribute('cy' , String(size/2)); 
-	fgCircle.setAttribute('r' , String(radius)); 
+	// Foreground progress arc
+	const fgCircle = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+	fgCircle.setAttribute('cx', String(size / 2));
+	fgCircle.setAttribute('cy', String(size / 2));
+	fgCircle.setAttribute('r', String(radius));
 	fgCircle.setAttribute('fill', 'none');
-	fgCircle.setAttribute('stroke', 'var(--interactive-accent)'); // the accent theme
-	fgCircle.setAttribute('stroke-width', String(strokeWidth));
+	fgCircle.setAttribute('stroke', progressColor);
+	fgCircle.setAttribute('stroke-width', String(sw));
 	fgCircle.setAttribute('stroke-dasharray', String(circumference));
 	fgCircle.setAttribute('stroke-dashoffset', String(offset));
-	fgCircle.setAttribute('stroke-linecap', 'round');
-
-    fgCircle.setAttribute('style', 'transition: stroke-dashoffset 400ms ease;'); // for the progress animation
-    fgCircle.classList.add('doneut-progress-fill');
-    
-    // rotate so progress starts from the top (12 o'clock) instead of the default 3 o'clock
+	fgCircle.setAttribute('stroke-linecap', settings.linecap);
 	fgCircle.setAttribute('transform', `rotate(-90 ${size / 2} ${size / 2})`);
-    
-    
-	// center text
-	const text = document.createElementNS('http://www.w3.org/2000/svg', 'text');
-	text.setAttribute('x', '50%');
-	text.setAttribute('y', '50%');
-	text.setAttribute('text-anchor', 'middle');
-	text.setAttribute('dominant-baseline', 'central');
-	text.setAttribute('font-size', String(fontSize));
-	text.setAttribute('fill', 'var(--text-normal)');
-    text.classList.add('doneut-progress-text');
-	text.textContent = `${percent}%`;
-
-
-	// stylings
-	svg.setAttribute('style', 'margin-left: 8px; vertical-align: middle;');
-	text.setAttribute('style', 'font-weight:bolder; color:var(--interactive-accent);');
-
+	fgCircle.setAttribute(
+		'style',
+		`transition: stroke-dashoffset ${settings.animationDuration}ms ease;`,
+	);
+	fgCircle.classList.add('doneut-progress-fill');
 
 	svg.appendChild(bgCircle);
 	svg.appendChild(fgCircle);
-	svg.appendChild(text);
+
+	// Optional percent label
+	if (settings.showPercentText) {
+		const text = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+		text.setAttribute('x', '50%');
+		text.setAttribute('y', '50%');
+		text.setAttribute('text-anchor', 'middle');
+		text.setAttribute('dominant-baseline', 'central');
+		text.setAttribute('font-size', String(fontSize));
+		text.setAttribute('fill', textColor);
+		text.setAttribute('font-weight', 'bold');
+		text.classList.add('doneut-progress-text');
+		text.textContent = `${percent}%`;
+		svg.appendChild(text);
+	}
 
 	return svg;
 }
 
-// To update the existing svg element
-export function updateProgressCircle( svg: SVGSVGElement, percent: number, radius: number){
+/**
+ * Update an existing ring SVG element in-place.
+ * Pass the same settings used during draw so sizes stay consistent.
+ */
+export function updateProgressCircle(
+	svg: SVGSVGElement,
+	percent: number,
+	headingLevel: number,
+	settings: DoneutSettings,
+): void {
+	const size = Math.max(8, settings.ringBaseSize - (headingLevel - 1) * settings.ringSizeStep);
+	const sw = Math.max(1, settings.strokeWidth - (headingLevel - 1) * settings.strokeWidthStep);
+	const radius = (size - sw) / 2;
+	const circumference = 2 * Math.PI * radius;
+	const offset = -circumference * (1 - percent / 100);
 
-    const circle = svg.querySelector('.doneut-progress-fill'); // the actual progress Circle
-    const text = svg.querySelector('.doneut-progress-text'); // the % text inside the circle
+	const fill = svg.querySelector<SVGCircleElement>('.doneut-progress-fill');
+	const text = svg.querySelector<SVGTextElement>('.doneut-progress-text');
 
-    if(!circle) return;
-    if(!text) return;
+	if (fill) {
+		fill.setAttribute('stroke-dasharray', String(circumference));
+		fill.setAttribute('stroke-dashoffset', String(offset));
+		// Keep animation duration in sync with current settings
+		fill.setAttribute(
+			'style',
+			`transition: stroke-dashoffset ${settings.animationDuration}ms ease;`,
+		);
+	}
 
-    // recomputing the elements 
-    const circumference = 2*Math.PI*radius;		// total circumference of the circle
-	const offset = -circumference*(1 - percent/100);
-
-    // updating the element(s).
-    circle.setAttribute('stroke-dasharray', String(circumference)); // update progress
-	circle.setAttribute('stroke-dashoffset', String(offset));   
-    text.textContent = `${percent}%`;
+	if (text) {
+		text.textContent = `${percent}%`;
+		// Show/hide based on setting
+		text.setAttribute('display', settings.showPercentText ? '' : 'none');
+	}
 }
 
-// to display the confetti svg on complete (when progress hit 100%)
-export function showConfetti(ring: SVGSVGElement) {
-    const wrapper = document.createElement('div');
-    wrapper.innerHTML = confettiSvg;
-    wrapper.classList.add('doneut-confetti');
+/** Play a confetti burst over the completed ring. */
+export function showConfetti(ring: SVGSVGElement): void {
+	const wrapper = document.createElement('div');
+	wrapper.innerHTML = confettiSvg;
+	wrapper.classList.add('doneut-confetti');
 
-    // match the ring's own rendered size exactly
-    const ringHeight = ring.getAttribute('height');
-    const ringWidth = ring.getAttribute('width');
-    if (ringWidth) wrapper.style.width = `${ringWidth}px`;
-    if (ringHeight) wrapper.style.height = `${ringHeight}px`;
+	const ringWidth = ring.getAttribute('width');
+	const ringHeight = ring.getAttribute('height');
+	if (ringWidth) wrapper.style.width = `${ringWidth}px`;
+	if (ringHeight) wrapper.style.height = `${ringHeight}px`;
 
-    // position it directly on top of the ring
-    ring.parentElement?.appendChild(wrapper);
-    
+	ring.parentElement?.appendChild(wrapper);
 
-    // remove it after the animation has had time to play
-    setTimeout(() => {
-      wrapper.remove();
-    }, 2000); // adjust duration to match how long your confetti animation actually runs
+	setTimeout(() => wrapper.remove(), 2000);
 }
