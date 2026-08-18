@@ -40,7 +40,8 @@ export default class Doneut extends Plugin {
 					const percentCompleted = Math.round((group.checked / group.total) * 100);
 					const isJustCompleted = oldPercent < 100 && percentCompleted === 100;
 
-					updateProgressCircle(ring, percentCompleted, group.level, this.settings);
+					const colorOverride = this.settings.headingColors[levelKey] || undefined;
+					updateProgressCircle(ring, percentCompleted, group.level, this.settings, colorOverride);
 
 					if (isJustCompleted && this.settings.confettiEnabled) {
 						showConfetti(ring);
@@ -73,10 +74,11 @@ export default class Doneut extends Plugin {
 			if (!this.settings.headingLevels[levelKey]) return;
 
 			const percentCompleted = Math.round((match.checked / match.total) * 100);
+			const colorOverride = this.settings.headingColors[levelKey] || undefined;
 
 			const ringWrapper = document.createElement('span');
 			ringWrapper.classList.add('doneut-ring-wrapper');
-			ringWrapper.appendChild(drawProgressCircle(percentCompleted, match.level, this.settings));
+			ringWrapper.appendChild(drawProgressCircle(percentCompleted, match.level, this.settings, colorOverride));
 			headingEl.appendChild(ringWrapper);
 
 			const ring = ringWrapper.querySelector('svg') as SVGSVGElement;

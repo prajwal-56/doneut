@@ -10,6 +10,7 @@ export function drawProgressCircle(
 	percent: number,
 	headingLevel: number,
 	settings: DoneutSettings,
+	colorOverride?: string,
 ): SVGSVGElement {
 	const size = Math.max(8, settings.ringBaseSize - (headingLevel - 1) * settings.ringSizeStep);
 	const sw = Math.max(1, settings.strokeWidth - (headingLevel - 1) * settings.strokeWidthStep);
@@ -19,7 +20,7 @@ export function drawProgressCircle(
 	const offset = -circumference * (1 - percent / 100);
 
 	const trackColor = settings.trackColor || 'var(--background-modifier-border)';
-	const progressColor = settings.progressColor || 'var(--interactive-accent)';
+	const progressColor = colorOverride || settings.progressColor || 'var(--interactive-accent)';
 	const textColor = settings.percentColor || 'var(--text-normal)';
 
 	const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
@@ -86,6 +87,7 @@ export function updateProgressCircle(
 	percent: number,
 	headingLevel: number,
 	settings: DoneutSettings,
+	colorOverride?: string,
 ): void {
 	const size = Math.max(8, settings.ringBaseSize - (headingLevel - 1) * settings.ringSizeStep);
 	const sw = Math.max(1, settings.strokeWidth - (headingLevel - 1) * settings.strokeWidthStep);
@@ -99,11 +101,13 @@ export function updateProgressCircle(
 	if (fill) {
 		fill.setAttribute('stroke-dasharray', String(circumference));
 		fill.setAttribute('stroke-dashoffset', String(offset));
-		// Keep animation duration in sync with current settings
+		// Sync animation duration and color with current settings
 		fill.setAttribute(
 			'style',
 			`transition: stroke-dashoffset ${settings.animationDuration}ms ease;`,
 		);
+		const resolvedColor = colorOverride || settings.progressColor || 'var(--interactive-accent)';
+		fill.setAttribute('stroke', resolvedColor);
 	}
 
 	if (text) {

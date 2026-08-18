@@ -31,6 +31,15 @@ export interface DoneutSettings {
 		h5: boolean;
 		h6: boolean;
 	};
+	// Per-heading progress color overrides (empty string = use global progressColor)
+	headingColors: {
+		h1: string;
+		h2: string;
+		h3: string;
+		h4: string;
+		h5: string;
+		h6: string;
+	};
 }
 
 export const DEFAULT_SETTINGS: DoneutSettings = {
@@ -58,6 +67,14 @@ export const DEFAULT_SETTINGS: DoneutSettings = {
 		h4: false,
 		h5: false,
 		h6: false,
+	},
+	headingColors: {
+		h1: '',
+		h2: '',
+		h3: '',
+		h4: '',
+		h5: '',
+		h6: '',
 	},
 };
 
@@ -386,7 +403,7 @@ export class DoneutSettingTab extends PluginSettingTab {
 		this.addSection(containerEl, 'Heading levels');
 
 		containerEl.createEl('p', {
-			text: 'Choose which heading levels display a progress ring.',
+			text: 'Toggle each level and optionally override its ring color. Leave color blank to use the global progress color.',
 			cls: 'setting-item-description',
 		});
 
@@ -396,13 +413,29 @@ export class DoneutSettingTab extends PluginSettingTab {
 
 		for (const level of levels) {
 			new Setting(containerEl)
-				.setName(`${level.toUpperCase()} headings`)
-				.setDesc(`Show a ring on ${level.toUpperCase()} headings.`)
+				.setName(`${level.toUpperCase()}`)
 				.addToggle((t) =>
 					t
 						.setValue(this.plugin.settings.headingLevels[level])
 						.onChange(async (v) => {
 							this.plugin.settings.headingLevels[level] = v;
+							await this.plugin.saveSettings();
+						})
+				)
+				.addColorPicker((cp) =>
+					cp
+						.setValue(this.plugin.settings.headingColors[level] || '#7c3aed')
+						.onChange(async (v) => {
+							this.plugin.settings.headingColors[level] = v;
+							await this.plugin.saveSettings();
+						})
+				)
+				.addExtraButton((btn) =>
+					btn
+						.setIcon('reset')
+						.setTooltip('Use global progress color')
+						.onClick(async () => {
+							this.plugin.settings.headingColors[level] = '';
 							await this.plugin.saveSettings();
 						})
 				);
