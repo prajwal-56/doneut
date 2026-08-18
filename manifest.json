@@ -3,9 +3,9 @@
 	"name": "Doneut",
 	"version": "1.0.0",
 	"minAppVersion": "1.7.0",
-	"description": "Doneut - This plugin displays an animated circular progress Circle/Ring next to each heading, tracking the percentage of checked checkboxes beneath it - with confetti on completion and is fully Customizable.",
+	"description": "Displays an animated circular progress Circle/Ring next to each heading, tracking the percentage of checked checkboxes beneath it - with confetti on completion and is fully Customizable.",
 	"author": "Prajwal (aka Prawmathean)",
 	"authorUrl": "https://github.com/prajwal-56",
-	"fundingUrl": "https://buymeacoffee.com/prawmathean",
+	"fundingUrl": "https://prajwal-56.github.io/donate",
 	"isDesktopOnly": false
 }
