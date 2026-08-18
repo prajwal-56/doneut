@@ -23,54 +23,63 @@ export function drawProgressCircle(
 	const progressColor = colorOverride || settings.progressColor || 'var(--interactive-accent)';
 	const textColor = settings.percentColor || 'var(--text-normal)';
 
-	const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
-	svg.setAttribute('width', String(size));
-	svg.setAttribute('height', String(size));
-	svg.setAttribute('viewBox', `0 0 ${size} ${size}`);
-	svg.classList.add('doneut-progress-ring');
-	svg.setAttribute('style', 'margin-left: 8px; vertical-align: middle;');
+	const svg = createSvg('svg', {
+		attr: {
+			width: String(size),
+			height: String(size),
+			viewBox: `0 0 ${size} ${size}`,
+		},
+		cls: 'doneut-progress-ring',
+	});
 
 	// Background track
-	const bgCircle = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
-	bgCircle.setAttribute('cx', String(size / 2));
-	bgCircle.setAttribute('cy', String(size / 2));
-	bgCircle.setAttribute('r', String(radius));
-	bgCircle.setAttribute('fill', 'none');
-	bgCircle.setAttribute('stroke', trackColor);
-	bgCircle.setAttribute('stroke-width', String(sw));
+	const bgCircle = createSvg('circle', {
+		attr: {
+			cx: String(size / 2),
+			cy: String(size / 2),
+			r: String(radius),
+			fill: 'none',
+			stroke: trackColor,
+			'stroke-width': String(sw),
+		},
+	});
 
 	// Foreground progress arc
-	const fgCircle = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
-	fgCircle.setAttribute('cx', String(size / 2));
-	fgCircle.setAttribute('cy', String(size / 2));
-	fgCircle.setAttribute('r', String(radius));
-	fgCircle.setAttribute('fill', 'none');
-	fgCircle.setAttribute('stroke', progressColor);
-	fgCircle.setAttribute('stroke-width', String(sw));
-	fgCircle.setAttribute('stroke-dasharray', String(circumference));
-	fgCircle.setAttribute('stroke-dashoffset', String(offset));
-	fgCircle.setAttribute('stroke-linecap', settings.linecap);
-	fgCircle.setAttribute('transform', `rotate(-90 ${size / 2} ${size / 2})`);
-	fgCircle.setAttribute(
-		'style',
-		`transition: stroke-dashoffset ${settings.animationDuration}ms ease;`,
-	);
-	fgCircle.classList.add('doneut-progress-fill');
+	const fgCircle = createSvg('circle', {
+		attr: {
+			cx: String(size / 2),
+			cy: String(size / 2),
+			r: String(radius),
+			fill: 'none',
+			stroke: progressColor,
+			'stroke-width': String(sw),
+			'stroke-dasharray': String(circumference),
+			'stroke-dashoffset': String(offset),
+			'stroke-linecap': settings.linecap,
+			transform: `rotate(-90 ${size / 2} ${size / 2})`,
+		},
+		cls: 'doneut-progress-fill',
+	});
+	// Animation duration is a dynamic value from settings, so setCssStyles is appropriate here
+	fgCircle.setCssStyles({ transition: `stroke-dashoffset ${settings.animationDuration}ms ease` });
 
 	svg.appendChild(bgCircle);
 	svg.appendChild(fgCircle);
 
 	// Optional percent label
 	if (settings.showPercentText) {
-		const text = document.createElementNS('http://www.w3.org/2000/svg', 'text');
-		text.setAttribute('x', '50%');
-		text.setAttribute('y', '50%');
-		text.setAttribute('text-anchor', 'middle');
-		text.setAttribute('dominant-baseline', 'central');
-		text.setAttribute('font-size', String(fontSize));
-		text.setAttribute('fill', textColor);
-		text.setAttribute('font-weight', 'bold');
-		text.classList.add('doneut-progress-text');
+		const text = createSvg('text', {
+			attr: {
+				x: '50%',
+				y: '50%',
+				'text-anchor': 'middle',
+				'dominant-baseline': 'central',
+				'font-size': String(fontSize),
+				fill: textColor,
+				'font-weight': 'bold',
+			},
+			cls: 'doneut-progress-text',
+		});
 		text.textContent = `${percent}%`;
 		svg.appendChild(text);
 	}
@@ -102,10 +111,7 @@ export function updateProgressCircle(
 		fill.setAttribute('stroke-dasharray', String(circumference));
 		fill.setAttribute('stroke-dashoffset', String(offset));
 		// Sync animation duration and color with current settings
-		fill.setAttribute(
-			'style',
-			`transition: stroke-dashoffset ${settings.animationDuration}ms ease;`,
-		);
+		fill.setCssStyles({ transition: `stroke-dashoffset ${settings.animationDuration}ms ease` });
 		const resolvedColor = colorOverride || settings.progressColor || 'var(--interactive-accent)';
 		fill.setAttribute('stroke', resolvedColor);
 	}
@@ -119,9 +125,13 @@ export function updateProgressCircle(
 
 /** Play a confetti burst over the completed ring. */
 export function showConfetti(ring: SVGSVGElement): void {
-	const wrapper = document.createElement('div');
-	wrapper.innerHTML = confettiSvg;
-	wrapper.classList.add('doneut-confetti');
+	const wrapper = createDiv({ cls: 'doneut-confetti' });
+
+	// Parse the SVG string safely — no innerHTML
+	const parser = new DOMParser();
+	const doc = parser.parseFromString(confettiSvg, 'image/svg+xml');
+	const confettiEl = doc.documentElement;
+	if (confettiEl) wrapper.appendChild(confettiEl);
 
 	const ringWidth = ring.getAttribute('width');
 	const ringHeight = ring.getAttribute('height');
@@ -130,5 +140,5 @@ export function showConfetti(ring: SVGSVGElement): void {
 
 	ring.parentElement?.appendChild(wrapper);
 
-	setTimeout(() => wrapper.remove(), 2000);
+	window.setTimeout(() => wrapper.remove(), 2000);
 }

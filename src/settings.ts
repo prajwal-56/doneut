@@ -93,43 +93,55 @@ function buildPreviewSvg(settings: DoneutSettings): SVGSVGElement {
 	const progressColor = settings.progressColor || 'var(--interactive-accent)';
 	const textColor = settings.percentColor || 'var(--text-normal)';
 
-	const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
-	svg.setAttribute('width', String(size));
-	svg.setAttribute('height', String(size));
-	svg.setAttribute('viewBox', `0 0 ${size} ${size}`);
+	const svg = createSvg('svg', {
+		attr: {
+			width: String(size),
+			height: String(size),
+			viewBox: `0 0 ${size} ${size}`,
+		},
+	});
 
-	const bg = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
-	bg.setAttribute('cx', String(size / 2));
-	bg.setAttribute('cy', String(size / 2));
-	bg.setAttribute('r', String(radius));
-	bg.setAttribute('fill', 'none');
-	bg.setAttribute('stroke', trackColor);
-	bg.setAttribute('stroke-width', String(sw));
+	const bg = createSvg('circle', {
+		attr: {
+			cx: String(size / 2),
+			cy: String(size / 2),
+			r: String(radius),
+			fill: 'none',
+			stroke: trackColor,
+			'stroke-width': String(sw),
+		},
+	});
 
-	const fg = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
-	fg.setAttribute('cx', String(size / 2));
-	fg.setAttribute('cy', String(size / 2));
-	fg.setAttribute('r', String(radius));
-	fg.setAttribute('fill', 'none');
-	fg.setAttribute('stroke', progressColor);
-	fg.setAttribute('stroke-width', String(sw));
-	fg.setAttribute('stroke-dasharray', String(circumference));
-	fg.setAttribute('stroke-dashoffset', String(offset));
-	fg.setAttribute('stroke-linecap', settings.linecap);
-	fg.setAttribute('transform', `rotate(-90 ${size / 2} ${size / 2})`);
+	const fg = createSvg('circle', {
+		attr: {
+			cx: String(size / 2),
+			cy: String(size / 2),
+			r: String(radius),
+			fill: 'none',
+			stroke: progressColor,
+			'stroke-width': String(sw),
+			'stroke-dasharray': String(circumference),
+			'stroke-dashoffset': String(offset),
+			'stroke-linecap': settings.linecap,
+			transform: `rotate(-90 ${size / 2} ${size / 2})`,
+		},
+	});
 
 	svg.appendChild(bg);
 	svg.appendChild(fg);
 
 	if (settings.showPercentText) {
-		const text = document.createElementNS('http://www.w3.org/2000/svg', 'text');
-		text.setAttribute('x', '50%');
-		text.setAttribute('y', '50%');
-		text.setAttribute('text-anchor', 'middle');
-		text.setAttribute('dominant-baseline', 'central');
-		text.setAttribute('font-size', String(settings.percentFontSize));
-		text.setAttribute('fill', textColor);
-		text.setAttribute('font-weight', 'bold');
+		const text = createSvg('text', {
+			attr: {
+				x: '50%',
+				y: '50%',
+				'text-anchor': 'middle',
+				'dominant-baseline': 'central',
+				'font-size': String(settings.percentFontSize),
+				fill: textColor,
+				'font-weight': 'bold',
+			},
+		});
 		text.textContent = `${percent}%`;
 		svg.appendChild(text);
 	}
@@ -154,15 +166,14 @@ export class DoneutSettingTab extends PluginSettingTab {
 		this.previewEl.appendChild(buildPreviewSvg(this.plugin.settings));
 	}
 
-	private addSection(containerEl: HTMLElement, title: string): void {
-		containerEl.createEl('h3', { text: title, cls: 'doneut-settings-section' });
+	// Allows Obsidian (v1.13+) to index these settings in the settings search.
+	getSettingDefinitions() {
+		return [];
 	}
 
 	display(): void {
 		const { containerEl } = this;
 		containerEl.empty();
-
-		containerEl.createEl('h2', { text: 'Doneut — Progress Ring Settings' });
 
 		// ── Live preview ──────────────────────────────────────────────────────
 		const previewWrap = containerEl.createDiv({ cls: 'doneut-settings-preview' });
@@ -170,8 +181,7 @@ export class DoneutSettingTab extends PluginSettingTab {
 		this.previewEl = previewWrap.createSpan({ cls: 'doneut-settings-preview-ring' });
 		this.refreshPreview();
 
-		// ── General ───────────────────────────────────────────────────────────
-		this.addSection(containerEl, 'General');
+		// ── General settings (no heading — avoids prohibited 'General' heading) ─
 
 		new Setting(containerEl)
 			.setName('Enable plugin')
@@ -194,11 +204,11 @@ export class DoneutSettingTab extends PluginSettingTab {
 			);
 
 		// ── Ring appearance ───────────────────────────────────────────────────
-		this.addSection(containerEl, 'Ring appearance');
+		new Setting(containerEl).setName('Ring appearance').setHeading();
 
 		new Setting(containerEl)
-			.setName('Base ring size (H1)')
-			.setDesc('Diameter in px for an H1 ring. Shrinks for deeper headings.')
+			.setName('Base ring size (h1)')
+			.setDesc('Diameter in px for an h1 ring. Shrinks for deeper headings.')
 			.addSlider((s) =>
 				s
 					.setLimits(16, 72, 1)
@@ -227,8 +237,8 @@ export class DoneutSettingTab extends PluginSettingTab {
 			);
 
 		new Setting(containerEl)
-			.setName('Stroke width (H1)')
-			.setDesc('Ring stroke thickness in px for H1.')
+			.setName('Stroke width (h1)')
+			.setDesc('Ring stroke thickness in px for h1.')
 			.addSlider((s) =>
 				s
 					.setLimits(1, 12, 0.5)
@@ -258,7 +268,7 @@ export class DoneutSettingTab extends PluginSettingTab {
 
 		new Setting(containerEl)
 			.setName('Track color')
-			.setDesc('Background ring color. Leave blank to use your theme\'s border color.')
+			.setDesc("Background ring color. Hit the reset button to use your theme's border color.")
 			.addColorPicker((cp) =>
 				cp
 					.setValue(this.plugin.settings.trackColor || '#888888')
@@ -281,7 +291,7 @@ export class DoneutSettingTab extends PluginSettingTab {
 
 		new Setting(containerEl)
 			.setName('Progress color')
-			.setDesc('Foreground ring / fill color. Leave blank to use your theme\'s accent color.')
+			.setDesc("Foreground ring / fill color. Hit the reset button to use your theme's accent color.")
 			.addColorPicker((cp) =>
 				cp
 					.setValue(this.plugin.settings.progressColor || '#7c3aed')
@@ -304,7 +314,7 @@ export class DoneutSettingTab extends PluginSettingTab {
 
 		new Setting(containerEl)
 			.setName('Stroke linecap')
-			.setDesc('Shape of the progress arc\'s ends.')
+			.setDesc("Shape of the progress arc's ends.")
 			.addDropdown((d) =>
 				d
 					.addOption('round', 'Round')
@@ -333,7 +343,7 @@ export class DoneutSettingTab extends PluginSettingTab {
 			);
 
 		// ── Percentage text ───────────────────────────────────────────────────
-		this.addSection(containerEl, 'Percentage text');
+		new Setting(containerEl).setName('Percentage text').setHeading();
 
 		new Setting(containerEl)
 			.setName('Show percentage text')
@@ -347,8 +357,8 @@ export class DoneutSettingTab extends PluginSettingTab {
 			);
 
 		new Setting(containerEl)
-			.setName('Font size (H1)')
-			.setDesc('Base font size (px) of the % label for H1 rings.')
+			.setName('Font size (h1)')
+			.setDesc('Base font size (px) of the % label for h1 rings.')
 			.addSlider((s) =>
 				s
 					.setLimits(4, 20, 1)
@@ -378,7 +388,7 @@ export class DoneutSettingTab extends PluginSettingTab {
 
 		new Setting(containerEl)
 			.setName('Text color')
-			.setDesc('Color of the % label. Leave blank to use your theme\'s normal text color.')
+			.setDesc("Color of the % label. Hit the reset button to use your theme's normal text color.")
 			.addColorPicker((cp) =>
 				cp
 					.setValue(this.plugin.settings.percentColor || '#cccccc')
@@ -400,12 +410,11 @@ export class DoneutSettingTab extends PluginSettingTab {
 			);
 
 		// ── Heading levels ────────────────────────────────────────────────────
-		this.addSection(containerEl, 'Heading levels');
+		new Setting(containerEl).setName('Heading levels').setHeading();
 
-		containerEl.createEl('p', {
-			text: 'Toggle each level and optionally override its ring color. Leave color blank to use the global progress color.',
-			cls: 'setting-item-description',
-		});
+		new Setting(containerEl)
+			.setName('Heading level visibility and colors')
+			.setDesc('Toggle each level and optionally override its ring color. Hit reset to fall back to the global progress color.');
 
 		const levels: (keyof DoneutSettings['headingLevels'])[] = [
 			'h1', 'h2', 'h3', 'h4', 'h5', 'h6',
@@ -442,7 +451,7 @@ export class DoneutSettingTab extends PluginSettingTab {
 		}
 
 		// ── Reset ─────────────────────────────────────────────────────────────
-		this.addSection(containerEl, 'Reset');
+		new Setting(containerEl).setName('Reset').setHeading();
 
 		new Setting(containerEl)
 			.setName('Reset all settings to defaults')

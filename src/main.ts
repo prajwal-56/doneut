@@ -76,8 +76,7 @@ export default class Doneut extends Plugin {
 			const percentCompleted = Math.round((match.checked / match.total) * 100);
 			const colorOverride = this.settings.headingColors[levelKey] || undefined;
 
-			const ringWrapper = document.createElement('span');
-			ringWrapper.classList.add('doneut-ring-wrapper');
+			const ringWrapper = createSpan({ cls: 'doneut-ring-wrapper' });
 			ringWrapper.appendChild(drawProgressCircle(percentCompleted, match.level, this.settings, colorOverride));
 			headingEl.appendChild(ringWrapper);
 
