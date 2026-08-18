@@ -1,7 +1,7 @@
 {
 	"id": "doneut",
 	"name": "Doneut",
-	"version": "1.0.0",
+	"version": "1.0.2",
 	"minAppVersion": "1.7.0",
 	"description": "Displays an animated circular progress Circle/Ring next to each heading, tracking the percentage of checked checkboxes beneath it - with confetti on completion and is fully Customizable.",
 	"author": "Prajwal (aka Prawmathean)",
