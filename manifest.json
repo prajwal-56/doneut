@@ -3,7 +3,7 @@
 	"name": "Doneut",
 	"version": "1.0.0",
 	"minAppVersion": "1.4.0",
-	"description": "Doneut is an Obsidian plugin that shows an animated circular progress ring next to each heading, tracking the percentage of checked checkboxes beneath it - with confetti on completion and is fully customizable.",
+	"description": "An Obsidian plugin that adds animated, per-heading checkbox-completion rings - with confetti on 100% and full settings customization",
 	"author": "Prajwal (aka Prawmathean)",
 	"authorUrl": "https://github.com/prajwal-56",
 	"fundingUrl": "https://buymeacoffee.com/prawmathean",
