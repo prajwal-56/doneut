@@ -1,92 +1,150 @@
-# Obsidian Sample Plugin
+# Doneut
 
-This is a sample plugin for Obsidian (https://obsidian.md).
+**A Simple progress circle for your Obsidian headings.**
 
-This project uses TypeScript to provide type checking and documentation.
-The repo depends on the latest plugin API (obsidian.d.ts) in TypeScript Definition format, which contains TSDoc comments describing what it does.
+**Doneut** automatically places a small SVG progress ring next to any heading that has checkboxes underneath it. Check something off - the ring updates instantly, right inside Reading View. If you Hit 100%, you'll get a confetti burst. 🎉
 
-This sample plugin demonstrates some of the basic functionality the plugin API can do.
+---
 
-- Adds a ribbon icon, which shows a Notice when clicked.
-- Adds a command "Open modal (simple)" which opens a Modal.
-- Adds a plugin setting tab to the settings page.
-- Registers a global click event and outputs a Notice on click.
-- Registers a global interval which logs 'setInterval' to the console.
+## How it works
 
-## First time developing plugins?
+1. Write a heading (`## My Tasks`).
+2. Add checkboxes under it (`- [ ] Do the thing`).
+3. Doneut draws a progress ring right next to the heading title.
+4. Every time you tick a checkbox, the ring fills up in real time.
 
-Quick starting guide for new plugin devs:
+It works out of the box. No configurations needed.
 
-- Check if [someone already developed a plugin for what you want](https://obsidian.md/plugins)! There might be an existing plugin similar enough that you can partner up with.
-- Make a copy of this repo as a template with the "Use this template" button (login to GitHub if you don't see it).
-- Clone your repo to a local development folder. For convenience, you can place this folder in your `.obsidian/plugins/your-plugin-name` folder.
-- Install NodeJS, then run `npm i` in the command line under your repo folder.
-- Run `npm run dev` to compile your plugin from `src/main.ts` to `main.js`.
-- Make changes to `src/main.ts` (or create new `.ts` files). Those changes should be automatically compiled into `main.js`.
-- Reload Obsidian to load the new version of your plugin.
-- Enable plugin in settings window.
-- For updates to the Obsidian API run `npm update` in the command line under your repo folder.
+---
 
-## Releasing new releases
+## Features
 
-- Update your `manifest.json` with your new version number, such as `1.0.1`, and the minimum Obsidian version required for your latest release.
-- Update your `versions.json` file with `"new-plugin-version": "minimum-obsidian-version"` so older versions of Obsidian can download an older version of your plugin that's compatible.
-- Create new GitHub release using your new version number as the "Tag version". Use the exact version number, don't include a prefix `v`. See here for an example: https://github.com/obsidianmd/obsidian-sample-plugin/releases
-- Upload the files `manifest.json`, `main.js`, `styles.css` as binary attachments. Note: The manifest.json file must be in two places, first the root path of your repository and also in the release.
-- Publish the release.
+- **Live progress rings** — SVG rings rendered inline next to headings, updating dynamically as you check/uncheck items.
+- **Proportional sizing** — rings scale down automatically for deeper heading levels (H1 is biggest, H6 is smallest).
+- **Fully customisable** — every visual detail is exposed in Settings:
+  - Ring base size and per-level size scaling
+  - Stroke width and per-level scaling
+  - Track color (background ring)
+  - Progress / fill color
+  - Stroke linecap (`round`, `flat`, `square`)
+  - Fill animation duration
+  - Percentage label (show/hide, font size, per-level scaling, color)
+  - Confetti on completion (toggle)
+  - Per heading-level toggles (H1–H6)
+- **Live settings preview** — see your ring update in the settings panel as you tweak values.
+- **Theme-aware defaults** — when no custom color is set, the ring uses your Obsidian theme's accent and border colors automatically.
+- **Works on desktop and mobile.**
 
-> You can simplify the version bump process by running `npm version patch`, `npm version minor` or `npm version major` after updating `minAppVersion` manually in `manifest.json`.
-> The command will bump version in `manifest.json` and `package.json`, and add the entry for the new version to `versions.json`
+---
 
-## Adding your plugin to the community plugin list
+## Screenshots
 
-- Check the [plugin guidelines](https://docs.obsidian.md/Plugins/Releasing/Plugin+guidelines).
-- Publish an initial version.
-- Make sure you have a `README.md` file in the root of your repo.
-- Make a pull request at https://github.com/obsidianmd/obsidian-releases to add your plugin.
+> _Coming soon — screenshots will be added after the first public release._
 
-## How to use
+---
 
-- Clone this repo.
-- Make sure your NodeJS is at least v18 (`node --version`).
-- `npm i` to install dependencies.
-- `npm run dev` to start compilation in watch mode.
+## Installation
 
-## Manually installing the plugin
+### From the Community Plugin list (recommended)
 
-- Copy over `main.js`, `styles.css`, `manifest.json` to your vault `VaultFolder/.obsidian/plugins/your-plugin-id/`.
+1. Open Obsidian → **Settings → Community plugins**.
+2. Disable Safe mode if prompted.
+3. Click **Browse**, search for **Doneut**, and install.
+4. Enable the plugin.
 
-## Improve code quality with eslint
+### Manual install
 
-- [ESLint](https://eslint.org/) is a tool that analyzes your code to quickly find problems. You can run ESLint against your plugin to find common bugs and ways to improve your code.
-- This project already has eslint preconfigured, you can invoke a check by running`npm run lint`
-- Together with a custom eslint [plugin](https://github.com/obsidianmd/eslint-plugin) for Obsidan specific code guidelines.
-- A GitHub action is preconfigured to automatically lint every commit on all branches.
+1. Download `main.js`, `manifest.json`, and `styles.css` from the [latest release](https://github.com/prajwal-56/doneut/releases/latest).
+2. Copy the three files into your vault at:
+   ```
+   <YourVault>/.obsidian/plugins/doneut/
+   ```
+3. Reload Obsidian and enable Doneut under **Settings → Community plugins**.
 
-## Funding URL
+---
 
-You can include funding URLs where people who use your plugin can financially support it.
+## Settings
 
-The simple way is to set the `fundingUrl` field to your link in your `manifest.json` file:
+Open **Settings → Doneut** to customise the plugin. A live preview ring updates as you change values.
 
-```json
-{
-	"fundingUrl": "https://buymeacoffee.com"
-}
+| Setting | Description |
+|---|---|
+| Enable plugin | Master toggle — turns all rings on or off. |
+| Confetti on completion | Plays a confetti burst when a heading hits 100%. |
+| Base ring size (H1) | Diameter (px) of the ring next to an H1 heading. |
+| Size decrease per level | How many px smaller each deeper heading's ring gets. |
+| Stroke width (H1) | Track/arc thickness (px) for H1. |
+| Stroke decrease per level | How much thinner the stroke gets for deeper headings. |
+| Track color | Background ring color. Reset button restores theme default. |
+| Progress color | Fill/arc color. Reset button restores theme accent. |
+| Stroke linecap | Shape of the arc ends: Round, Flat, or Square. |
+| Animation duration | How long (ms) the fill transition plays. |
+| Show percentage text | Toggle the % label inside the ring. |
+| Font size (H1) | Base label font size for H1. |
+| Font size decrease per level | How much smaller the label gets for deeper headings. |
+| Text color | Label color. Reset button restores theme default. |
+| H1–H6 toggles | Choose exactly which heading levels show a ring. |
+| Reset to defaults | Wipes all customisation back to factory defaults. |
+
+---
+
+## Releasing a new version
+
+1. Bump `version` in `manifest.json` (SemVer) and update `minAppVersion` if needed.
+2. Add the new version to `versions.json`:
+   ```json
+   { "1.0.1": "1.4.0" }
+   ```
+3. Run `npm version patch` (or `minor` / `major`) — this syncs `package.json` and stages the changed files automatically.
+4. Push a tag matching the version (no `v` prefix):
+   ```bash
+   git tag 1.0.1
+   git push origin 1.0.1
+   ```
+5. The GitHub Actions [release workflow](.github/workflows/release.yml) will build and create a draft release automatically. Review it, then publish.
+
+---
+
+## Development
+
+```bash
+# Clone
+git clone https://github.com/prajwal-56/doneut
+cd doneut
+
+# Install dependencies (Node 18+ required)
+npm install
+
+# Watch mode (auto-recompiles on save)
+npm run dev
+
+# Production build
+npm run build
+
+# Lint
+npm run lint
 ```
 
-If you have multiple URLs, you can also do:
+Copy `main.js`, `manifest.json`, and `styles.css` into your vault's plugin folder to test locally.
 
-```json
-{
-	"fundingUrl": {
-		"Buy Me a Coffee": "https://buymeacoffee.com",
-		"GitHub Sponsor": "https://github.com/sponsors",
-		"Patreon": "https://www.patreon.com/"
-	}
-}
-```
+---
 
-## API Documentation
+## Contributing
 
-See https://docs.obsidian.md
+Issues and pull requests are welcome at [github.com/prajwal-56/doneut](https://github.com/prajwal-56/doneut/issues).
+
+Please keep pull requests focused and add a description of what changed and why.
+
+---
+
+## Support
+
+If Doneut saves you time and you'd like to buy me a coffee ☕:
+
+[![Buy Me A Coffee](https://img.shields.io/badge/Buy%20Me%20A%20Coffee-prawmathean-FFDD00?style=flat&logo=buy-me-a-coffee&logoColor=black)](https://buymeacoffee.com/prawmathean)
+
+---
+
+## License
+
+[0-BSD](LICENSE) — do whatever you want with it.
