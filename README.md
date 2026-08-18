@@ -31,6 +31,7 @@ It works out of the box. No configurations needed.
   - Percentage label (show/hide, font size, per-level scaling, color)
   - Confetti on completion (toggle)
   - Per heading-level toggles (H1–H6)
+  - Choose color per heading (color of the progressCircle)
 - **Live settings preview** — see your ring update in the settings panel as you tweak values.
 - **Theme-aware defaults** — when no custom color is set, the ring uses your Obsidian theme's accent and border colors automatically.
 - **Works on desktop and mobile.**
@@ -39,8 +40,18 @@ It works out of the box. No configurations needed.
 
 ## Screenshots
 
-> _Coming soon — screenshots will be added after the first public release._
+<p align="center">
+  <img src="screenshots/doneut_playground.png" alt="Doneut Playground" width="600" />
+</p>
 
+<p align="center">
+  <img src="screenshots/perHeading.png" alt="Per Heading Customization" width="600" />
+</p>
+
+<p align="center">
+  <video src="screenshots/confetti_animation.mp4" width="600" controls autoplay loop muted></video>
+</p>
+ 
 ---
 
 ## Installation
@@ -133,15 +144,16 @@ Copy `main.js`, `manifest.json`, and `styles.css` into your vault's plugin folde
 
 Issues and pull requests are welcome at [github.com/prajwal-56/doneut](https://github.com/prajwal-56/doneut/issues).
 
-Please keep pull requests focused and add a description of what changed and why.
+Please keep pull requests focused and add a description of what changed and why. Feel free to fork and do anything with it 🙌🏻.
 
 ---
 
 ## Support
 
-If Doneut saves you time and you'd like to buy me a coffee ☕:
+If you liked any of my works , feel free to [buy me a coffee](https://buymeacoffee.com/prawmathean) or [support me](https://prajwal-56.github.io/donate)
 
 [![Buy Me A Coffee](https://img.shields.io/badge/Buy%20Me%20A%20Coffee-prawmathean-FFDD00?style=flat&logo=buy-me-a-coffee&logoColor=black)](https://buymeacoffee.com/prawmathean)
+
 
 ---
 
