@@ -150,9 +150,9 @@ Please keep pull requests focused and add a description of what changed and why.
 
 ## Support
 
-If you liked any of my works , feel free to [buy me a coffee](https://buymeacoffee.com/prawmathean) or [support me](https://prajwal-56.github.io/donate)
+If you liked any of my works , feel free to [buy me a coffee](https://prajwal-56.github.io/donate) or [support me](https://prajwal-56.github.io/donate)
 
-[![Buy Me A Coffee](https://img.shields.io/badge/Buy%20Me%20A%20Coffee-prawmathean-FFDD00?style=flat&logo=buy-me-a-coffee&logoColor=black)](https://buymeacoffee.com/prawmathean)
+[![Buy Me A Coffee](https://img.shields.io/badge/Buy%20Me%20A%20Coffee-prawmathean-FFDD00?style=flat&logo=buy-me-a-coffee&logoColor=black)](https://prajwal-56.github.io/donate)
 
 
 ---
