@@ -23,7 +23,7 @@ export default class Doneut extends Plugin {
 				const cache = this.app.metadataCache.getFileCache(file);
 				if (!cache) return;
 
-				const groups = groupChecklistsByHeading(cache);
+				const groups = groupChecklistsByHeading(cache, this.settings.includeSubheadings);
 
 				groups.forEach((group) => {
 					if (group.total === 0) return;
@@ -65,7 +65,7 @@ export default class Doneut extends Plugin {
 			const cache = this.app.metadataCache.getFileCache(file);
 			if (!cache) return;
 
-			const groups = groupChecklistsByHeading(cache);
+			const groups = groupChecklistsByHeading(cache, this.settings.includeSubheadings);
 			const match = groups.find((g) => g.heading === headingEl.textContent);
 			if (!match || match.total === 0) return;
 

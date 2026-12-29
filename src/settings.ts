@@ -23,6 +23,7 @@ export interface DoneutSettings {
 
 	// Behavior
 	confettiEnabled: boolean;
+	includeSubheadings: boolean;
 	headingLevels: {
 		h1: boolean;
 		h2: boolean;
@@ -60,6 +61,7 @@ export const DEFAULT_SETTINGS: DoneutSettings = {
 	percentColor: '',          // empty = use Obsidian CSS var
 
 	confettiEnabled: true,
+	includeSubheadings: true,
 	headingLevels: {
 		h1: true,
 		h2: true,
@@ -199,6 +201,16 @@ export class DoneutSettingTab extends PluginSettingTab {
 			.addToggle((t) =>
 				t.setValue(this.plugin.settings.confettiEnabled).onChange(async (v) => {
 					this.plugin.settings.confettiEnabled = v;
+					await this.plugin.saveSettings();
+				})
+			);
+
+		new Setting(containerEl)
+			.setName('Include subheading checkboxes')
+			.setDesc('Count checkboxes under nested subheadings toward parent heading progress.')
+			.addToggle((t) =>
+				t.setValue(this.plugin.settings.includeSubheadings).onChange(async (v) => {
+					this.plugin.settings.includeSubheadings = v;
 					await this.plugin.saveSettings();
 				})
 			);

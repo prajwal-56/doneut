@@ -1,17 +1,16 @@
 import { CachedMetadata } from 'obsidian';
 
 // returns the ranges (positions of each headings)
-export function getHeadingRanges(cache: CachedMetadata){
+export function getHeadingRanges(cache: CachedMetadata, includeSubheadings = true){
 	const headings = cache.headings ?? [];
 
 	const ranges = headings.map((h, i) => {
 		const startLine = h.position.start.line;
-		// A heading owns everything until the next heading of the same or
-		// higher level, so a parent heading (e.g. #) also counts the
-		// checkboxes under its subheadings (e.g. ##) as overall progress.
-		const nextHeading = headings
-			.slice(i + 1)
-			.find((next) => next.level <= h.level);
+		// When enabled, a heading owns everything until the next heading of the same
+		// or higher level, so a parent heading (e.g. #) counts subheading checkboxes.
+		const nextHeading = includeSubheadings
+			? headings.slice(i + 1).find((next) => next.level <= h.level)
+			: headings[i + 1];
 		const endLine = nextHeading ? nextHeading.position.start.line : Infinity;
 		
 		return {
@@ -27,8 +26,8 @@ export function getHeadingRanges(cache: CachedMetadata){
 
 
 // Groups all the checklists under their headings.
-export function groupChecklistsByHeading(cache: CachedMetadata) {
-	const ranges = getHeadingRanges(cache);
+export function groupChecklistsByHeading(cache: CachedMetadata, includeSubheadings = true) {
+	const ranges = getHeadingRanges(cache, includeSubheadings);
 	const listItems = cache.listItems ?? [];
 
 	const result = ranges.map((range) => {
