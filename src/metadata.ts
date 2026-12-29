@@ -6,7 +6,12 @@ export function getHeadingRanges(cache: CachedMetadata){
 
 	const ranges = headings.map((h, i) => {
 		const startLine = h.position.start.line;
-		const nextHeading = headings[i+1];
+		// A heading owns everything until the next heading of the same or
+		// higher level, so a parent heading (e.g. #) also counts the
+		// checkboxes under its subheadings (e.g. ##) as overall progress.
+		const nextHeading = headings
+			.slice(i + 1)
+			.find((next) => next.level <= h.level);
 		const endLine = nextHeading ? nextHeading.position.start.line : Infinity;
 		
 		return {
